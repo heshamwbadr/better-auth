@@ -61,6 +61,12 @@ class WindowBroadcastChannel implements BroadcastChannel {
 		window.addEventListener("storage", handler);
 
 		return () => {
+			// The cleanup can run after the environment that owned `window` is
+			// gone (e.g. a delayed store unmount firing after a test DOM is torn
+			// down) — an unguarded access throws ReferenceError in that realm.
+			if (typeof window === "undefined") {
+				return;
+			}
 			window.removeEventListener("storage", handler);
 		};
 	}

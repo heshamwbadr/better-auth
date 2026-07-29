@@ -40,6 +40,11 @@ class WindowFocusManager implements FocusManager {
 		document.addEventListener("visibilitychange", visibilityHandler, false);
 
 		return () => {
+			// See broadcast-channel.ts: the delayed cleanup may outlive the
+			// environment that owned `document`.
+			if (typeof document === "undefined") {
+				return;
+			}
 			document.removeEventListener(
 				"visibilitychange",
 				visibilityHandler,

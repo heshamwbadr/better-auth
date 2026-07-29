@@ -41,6 +41,11 @@ class WindowOnlineManager implements OnlineManager {
 		window.addEventListener("offline", onOffline, false);
 
 		return () => {
+			// See broadcast-channel.ts: the delayed cleanup may outlive the
+			// environment that owned `window`.
+			if (typeof window === "undefined") {
+				return;
+			}
 			window.removeEventListener("online", onOnline, false);
 			window.removeEventListener("offline", onOffline, false);
 		};
